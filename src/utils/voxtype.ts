@@ -1,24 +1,7 @@
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { runCommand } from '@brpaz/vicinae-utils';
 import type { VoxtypeStatus } from '../types';
 
-const execFileAsync = promisify(execFile);
-
-async function runVoxtype(args: string[]): Promise<string> {
-  try {
-    const { stdout } = await execFileAsync('voxtype', args);
-    return stdout.trim();
-  } catch (error) {
-    const err = error as NodeJS.ErrnoException & {
-      stdout?: string;
-      stderr?: string;
-    };
-    if (err.code === 'ENOENT') {
-      throw new Error('voxtype not found. Is Voxtype installed?');
-    }
-    throw new Error(err.stderr?.trim() || err.stdout?.trim() || err.message);
-  }
-}
+const runVoxtype = (args: string[]) => runCommand('voxtype', args);
 
 export async function getStatus(): Promise<VoxtypeStatus> {
   const raw = await runVoxtype(['status', '--format', 'json', '--extended']);
